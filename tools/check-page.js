@@ -3,19 +3,20 @@
    Shared files come from ../games; Apps Script and Firebase are blocked and ?preview=1 is on, so nothing reaches Game Stats. */
 const path=require('path'),fs=require('fs'),http=require('http'),ROOT=path.join(__dirname,'..','..'),{chromium}=require(ROOT+'/node_modules/playwright'),axe=fs.readFileSync(ROOT+'/node_modules/axe-core/axe.min.js','utf8');
 const SHOT=process.argv[2];if(SHOT)fs.mkdirSync(SHOT,{recursive:true});const bad=[],ck=(b,m)=>{if(!b&&bad.length<60)bad.push(m)};let checks=0;
-const type={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json'};
+const type={'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp','.png':'image/png','.json':'application/json'};
 const srv=http.createServer((q,r)=>{const f=path.join(ROOT,'acsgapfinder',decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':type[path.extname(f)]||'text/plain'});r.end(b||'')})}).listen(0,'127.0.0.1');
 const KEY='acsgapfinder.v1',saved=p=>p.evaluate(k=>localStorage[k],KEY);
 (async()=>{if(!srv.listening)await new Promise(r=>srv.once('listening',r));const base='http://127.0.0.1:'+srv.address().port+'/?preview=1&mute=1',b=await chromium.launch();
  const open=async(w,h,url,opt={})=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<700});c.setDefaultTimeout(8000);
   await c.route(/script\.google|firebase|googleapis\.com\/(?!css)/,r=>r.abort());
   await c.route('https://itsdrdan.github.io/games/**',r=>{const f=path.join(ROOT,'games',new URL(r.request().url()).pathname.replace('/games/',''));r.fulfill({body:fs.readFileSync(f),contentType:type[path.extname(f)]||'text/plain'})});
+  await c.route('https://itsdrdan.github.io/syllabus/**',r=>r.fulfill({body:fs.readFileSync(path.join(ROOT,new URL(r.request().url()).pathname)),contentType:'image/webp'}));
   await c.addInitScript(o=>{try{localStorage.setItem('ddTour.acsgapfinder','1');if(o.s&&!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('acsgapfinder.v1',o.s);if(o.r)localStorage.setItem('ddReplay.acsgapfinder.3A',o.r)}}catch(e){}
    if(o.day){const D=Date,sh=o.day*864e5;window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+sh)}static now(){return D.now()+sh}}}},{s:opt.state,r:opt.replay,day:opt.day});
   const p=await c.newPage();p.on('pageerror',e=>ck(0,w+' error '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|Failed to load/.test(m.text()))ck(0,w+' console '+m.text())});
   await p.goto(base+url,{waitUntil:'load'});await p.waitForSelector('#view h2, #view .prompt');return p};
  const look=async(p,name,w)=>{checks++;const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth,out=[];if(document.documentElement.scrollWidth>W+1)out.push('page scrolls sideways by '+(document.documentElement.scrollWidth-W));
-   for(const e of document.querySelectorAll('#view *')){if(e.closest('.ptwrap')||e.closest('svg')||e.classList.contains('vh'))continue;const r=e.getBoundingClientRect();if(r.width&&(r.right>W+1||r.left<-1)&&!e.closest('.fig'))out.push('past the edge: '+e.tagName+'.'+e.className+' '+(e.textContent||'').slice(0,40));
+   for(const e of document.querySelectorAll('#view *')){if(e.closest('.ptwrap')||e.closest('svg')||e.classList.contains('vh'))continue;const r=e.getBoundingClientRect();if(e.tagName==='IMG'&&e.complete&&!e.naturalWidth)out.push('picture did not load '+e.src);if(r.width&&(r.right>W+1||r.left<-1)&&!e.closest('.fig'))out.push('past the edge: '+e.tagName+'.'+e.className+' '+(e.textContent||'').slice(0,40));
     if(/^(BUTTON|SELECT|INPUT|SUMMARY)$/.test(e.tagName)&&r.width&&r.height<43.5)out.push('short button '+Math.round(r.height)+' '+e.textContent.slice(0,30))}
    for(const e of document.querySelectorAll('#view .opt, #view .prompt'))if(e.scrollWidth>e.clientWidth+2)out.push('text cut off: '+e.textContent.slice(0,50));
    for(const f of document.querySelectorAll('#view .fig'))if(f.scrollWidth>f.clientWidth+3)out.push('picture scrolls sideways');return[...new Set(out)].slice(0,4)});r.forEach(x=>ck(0,w+' '+name+': '+x))};
