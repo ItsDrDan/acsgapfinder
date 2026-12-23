@@ -1,0 +1,14 @@
+{
+  "title": "ACS Gap Finder (CHEM 3A and CHEM 1A)",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3A, CHEM 1A",
+  "description": "A 22-question check over 11 final exam topics. It shows students what to practice first and builds a study plan from Dr. Dan's games, videos, textbook sections and Final Boss questions. Five-question topic checks show growth.",
+  "status": "working",
+  "display": false,
+  "kind": "not a study game: keep off the Study Hub list and the FCC-Chem/tools catalog",
+  "provides": [
+    {"what": "Diagnostic engine: picks questions by topic and skill, labels weak topics with honest uncertainty, builds a daily study plan", "where": "engine.js", "use": "gapEngine.make(data) in a page, or require('./engine.js').make(data) in Node. tools/simulate.js tests it with made-up students"},
+    {"what": "Topic-to-resource maps for CHEM 3A and 1A: every final exam skill with its game link, video start time and textbook section", "where": "tools/map.js", "use": "require('./tools/map.js')['3A']; tools/build-data.js turns it into data/3A.js and data/1A.js and checks every link's source"},
+    {"what": "Final Boss questions pre-drawn as plain HTML, sorted by skill", "where": "data/3A.js, data/1A.js, qstyle.css", "use": "Run node tools/build-data.js again after any Final Boss question changes"}
+  ]
+}
