@@ -110,6 +110,16 @@ details.more>summary .ti{width:36px;height:36px}
 @media(min-width:1000px){.swipe{display:none}}
 @media(min-width:1100px){.app{max-width:1120px;padding-top:22px}body{font-size:18px}.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.options.txt{grid-template-columns:1fr 1fr}.prompt{font-size:22px}.v-quiz .hero{padding:10px 24px}.v-quiz .badge,.v-quiz .tag{display:none}.v-quiz .hero h1{font-size:30px;margin:0}.v-quiz .hero .dd-help{grid-column:2;grid-row:1;margin:0}.v-home .art{height:210px;max-width:320px}.map li{flex-basis:23%;font-size:17px;padding:11px 12px}.map .ti{width:52px;height:52px}}
 @media(min-width:1700px){.app{max-width:1500px}.v-home .art{height:250px;max-width:400px}.map{gap:14px}.map li{font-size:20px}.map .ti{width:62px;height:62px}.map small,.stats>div,.min,.path li{font-size:16px}body{font-size:20px}.prompt{font-size:25px}.opt{font-size:20px}.sm,.step p{font-size:17.5px}.dd-btn{font-size:20px}.step h4,.tp h4{font-size:21px}}
+.qa .ftab{font-size:14px}.qa .ftab th,.qa .ftab td{padding:4px 5px!important}
+/* the printed plan: one page. On screen it shows only in its own tab, which the button opens from inside Canvas */
+#sheet{display:none}.v-sheet>*:not(#sheet){display:none!important}.v-sheet{background:#fff}.v-sheet #sheet{display:block;max-width:7.7in;margin:0 auto;padding:14px}.sh-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px}
+#sheet{color:#111;font:10.5pt/1.3 var(--font)}#sheet h1{font:700 19pt/1.15 var(--font-display)}#sheet p{margin:3pt 0}.sh-top{border-bottom:2pt solid #333;padding-bottom:5pt;margin-bottom:7pt}
+.sh-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 .25in;align-items:start}/* not CSS columns: Safari prints those as one */.sh-t{break-inside:avoid;border:1pt solid #777;border-radius:6pt;padding:5pt 7pt;margin:0 0 7pt}.sh-t h2{font:700 13pt/1.2 var(--font-display)}#sheet .sh-m{font-size:9.8pt;margin:1pt 0 3pt}
+.sh-t ul{list-style:none;margin:0;padding:0}.sh-t li{display:grid;grid-template-columns:11pt minmax(0,1fr) auto;gap:0 5pt;padding:2.5pt 0;font-size:10.3pt;line-height:1.25}.sh-t li:before{content:"";width:9pt;height:9pt;border:1.2pt solid #111;border-radius:2pt;margin-top:1.5pt}.sh-t li>span{white-space:nowrap;font-size:10pt}.sh-t a{color:#111;text-decoration:none}
+.sh-q{margin-top:6pt}.sh-q i{display:block;height:20pt;border-bottom:.8pt solid #777}.sh-f{border-top:1pt solid #999;margin-top:8pt;padding-top:4pt;font-size:9.5pt}
+@media(max-width:600px){.v-sheet .sh-g{grid-template-columns:minmax(0,1fr)}}
+@page{margin:.5in}
+@media print{html,body.prn{background:#fff!important}body.prn{min-height:0}body.prn>*:not(#sheet){display:none!important}body.prn #sheet{display:block;max-width:none;padding:0;margin:0}body.prn .sh-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ios body.prn #sheet{width:8.3in}/* iPhone margins are wider: it shrinks a wider sheet to fit */.sh-bar{display:none}}
 </style></head><body>
 <div class="app">
 <header class="hero"><div><p class="badge" id="sub"></p><h1><span class="a">ACS</span> <span class="b">Gap Finder</span></h1><p class="tag" id="tag"></p></div><div id="art" aria-hidden="true"></div><div class="dd-help"><span id="tourSlot"></span></div></header>
@@ -117,6 +127,7 @@ details.more>summary .ti{width:36px;height:36px}
 <main id="view"></main>
 <p class="c muted sm" id="foot">Your answers and plan are saved only on this device. <span id="resetSpot"></span></p>
 </div>
+<div id="sheet"></div>
 <div id="say" class="vh" role="status"></div>
 <script src="engine.js"></script>
 <script>
@@ -128,8 +139,10 @@ function load(){var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}c
 function obj(x){return!!x&&typeof x==='object'&&!Array.isArray(x)}
 /* two open tabs: when the other tab saves, this one only reads. A hidden tab waits until it is looked at again; an open question goes back to the start page, so an old copy never overwrites newer answers. */
 var stale=false;function catchUp(){stale=false;S=load();if(!COURSES[S.course])S.course='3A';setCourse(S.course,function(){go(view==='quiz'?'home':view,1)})}
-addEventListener('storage',function(e){if(e.key!==KEY||e.newValue===JSON.stringify(S))return;if(document.hidden)stale=true;else if(X)catchUp()});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+addEventListener('storage',function(e){if(alone||e.key!==KEY||e.newValue===JSON.stringify(S))return;if(document.hidden)stale=true;else if(X)catchUp()});
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios');
+var alone=/^#plan=/.test(location.hash); /* this tab only shows a plan to print, so it saves nothing */
+function save(){if(alone)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function C(){var c=S.c[S.course];if(!obj(c))c=S.c[S.course]={};['seen','re','done'].forEach(function(k){if(!obj(c[k]))c[k]={}});if([15,30,60,120,180].indexOf(c.min)<0)c.min=30;return c}
 function run(){return C().run||null}
 function day(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -260,17 +273,40 @@ function plan(keep){var c=C(),left=c.test?daysTo(c.test):null,need=X.daysLeft(c,
  if(n)h+='<div class="note"><b>🔁 '+n+' missed question'+(n>1?'s are':' is')+' ready to try again.</b><br><button type="button" class="dd-btn-soft" id="rev" style="margin-top:8px">Review '+(n>5?'5 now':'now')+'</button></div>';
  if(!O.length)h+='<p>No topics are waiting. Keep everything fresh with mixed practice.</p>'+ext(FB+'?course='+S.course,'Open Final Boss','dd-btn dd-wide');
  else{if(all)h+='<p><b>✅ Today’s steps are done.</b> Nice work. Come back tomorrow for the next ones.</p>';else if(!L.length)h+='<p>You did today’s topic checks. The next one opens tomorrow, so what you learned has time to stick.</p>';
-  h+='<ul style="list-style:none;margin:0;padding:0">'+L.map(function(s){var f=!lead&&!isDone(s);if(f)lead=1;return stepHTML(s,f)}).join('')+'</ul>';if(all||!L.length)h+='<button type="button" class="dd-btn-soft dd-wide" id="extra">I have more time today</button>'}
+  h+='<ul style="list-style:none;margin:0;padding:0">'+L.map(function(s){var f=!lead&&!isDone(s);if(f)lead=1;return stepHTML(s,f)}).join('')+'</ul>';if(all||!L.length)h+='<button type="button" class="dd-btn-soft dd-wide" id="extra">I have more time today</button>'
+  ;var sd=sheetData(c,O,need,tight),q='🖨️ Print my plan';h+=framed()?ext(location.pathname+(location.search||'?').replace(/([?&])(course|view)=[^&]*/g,'$1')+'&course='+S.course+'#plan='+encodeURIComponent(JSON.stringify(sd)),q,'dd-btn-quiet" id="printBtn'):'<button type="button" class="dd-btn-quiet" id="printBtn">'+q+'</button>';$('sheet').innerHTML=sheetHTML(sd)}
+ document.body.classList.toggle('prn',!!O.length);
  h+='</div><div><div class="card" id="timeCard"><h3>Your time</h3><div class="fld"><label>Time each day<select id="min">'+[[15,'15 minutes'],[30,'30 minutes'],[60,'1 hour'],[120,'2 hours'],[180,'3 hours or more']].map(function(o){return'<option value="'+o[0]+'"'+(o[0]===c.min?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><label>Test date, if you know it (tap to pick)<input type="date" id="test" value="'+esc(c.test||'')+'"></label></div><p class="sm" id="fitMsg" role="status" style="margin-bottom:0">'+msg+'</p></div>';
  h+='<div class="card"><h3>All your topics</h3>'+(good.length?'<p><b>'+str+' of '+good.length+'</b> growing strong</p><div class="prog" aria-hidden="true"><i style="width:'+Math.round(100*str/good.length)+'%"></i></div>':'')+(O.length?'<p class="sm muted">In order. Open one for every link.</p>':'')+O.map(function(o,j){var t=X.topic(o.t),m=X.missed(o.t,c.ans,c.re[o.t]);return'<details class="more"><summary>'+pic(o.t)+'<span>'+(j+1)+'. '+esc(t.name)+' <span class="lab '+o.st+'">'+LAB[o.st]+'</span></span></summary>'+growth(o.t)+path(o.st)+t.skills.slice().sort(function(a,b){return(m.indexOf(b.id)>=0)-(m.indexOf(a.id)>=0)}).map(function(k){return'<h4 style="margin:10px 0 0">'+esc(k.name)+(m.indexOf(k.id)>=0?' <span class="sm no">(missed)</span>':'')+'</h4><ul class="links">'+k.v.map(function(v){return'<li>'+ext(yt(v),'🎥 '+esc(v[2]))+'</li>'}).join('')+(k.g?'<li>'+ext(k.g[1],'🎮 '+esc(k.g[0])+': '+esc(k.g[2]))+'</li>':'')+k.s.map(function(s){return'<li>'+ext(s[2],'📖 '+s[0]+' '+esc(s[1]))+'</li>'}).join('')+'</ul>'}).join('')+'<button type="button" class="dd-btn-quiet" data-five="'+o.t+'">Topic check (5)</button></details>'}).join('')+
  (X.D.extra.length?'<details class="more"><summary>Extra practice: not in the check</summary><p class="sm muted">The check skips these topics. Review them too if your class covered them.</p><ul class="links">'+X.D.extra.map(function(e){return'<li><b>'+esc(e[0])+'</b><br>'+ext(e[2],'🎮 '+esc(e[1]))+' &nbsp; '+ext(e[4],'📖 Section '+e[3])+'</li>'}).join('')+'</ul></details>':'')+'</div></div></div>';
  var card=keep&&$('timeCard');
  if(card){var tmp=document.createElement('div'),y=card.getBoundingClientRect().top,old=$('view').querySelectorAll('.two .card'),neu;tmp.innerHTML=h;neu=tmp.querySelectorAll('.two .card');old[0].parentNode.replaceChild(neu[0],old[0]);old[2].parentNode.replaceChild(neu[2],old[2]);$('fitMsg').textContent=msg;y=card.getBoundingClientRect().top-y;if(y)window.scrollBy(0,y) /* hold the card still on screen */}
  else $('view').innerHTML=h;
- wireFive();if($('rev'))$('rev').onclick=startReview;
+ wireFive();if($('rev'))$('rev').onclick=startReview;if($('printBtn')&&!framed())$('printBtn').onclick=printSheet;
  [].forEach.call($('view').querySelectorAll('[data-ck]'),function(b){b.onclick=function(){var id=b.dataset.ck;if(c.done[id])delete c.done[id];else c.done[id]=day();save();plan();if(c.done[id]&&c.today.ids.map(parse).every(isDone))party();var x=$('view').querySelector('[data-ck="'+id+'"]');if(x)x.focus({preventScroll:true});say(c.done[id]?'Marked done':'Not done')}});
  if($('extra'))$('extra').onclick=function(){var m=X.today(c,Math.max(30,c.min),day(),tight).map(function(s){return s.id}).filter(function(i){return c.today.ids.indexOf(i)<0});if(!m.length){this.outerHTML='<div class="note">The next topic check opens tomorrow. For more today, '+ext(FB+'?course='+S.course,'play a mixed Final Boss round')+'.</div>';return}c.today.ids=c.today.ids.concat(m);save();plan();say(m.length+' more steps added')};
  $('min').onchange=function(){c.min=+this.value;save();plan(1)};$('test').onchange=function(){c.test=/^\d{4}-\d\d-\d\d$/.test(this.value)?this.value:'';save();plan(1)}}
+/* ---------- print my plan ---------- */
+/* What the page needs, as ids only. Inside Canvas a print would take in the Canvas page, and a new tab cannot see what is saved there, so the ids go in the link after the #. That part is never sent to a server. */
+function sheetData(c,O,need,tight){return{m:c.min,n:need,x:c.test||'',t:O.map(function(o,j){return[o.t,o.st,X.missed(o.t,c.ans,c.re[o.t]),j<4?X.steps(o.t,c,tight).map(function(s){return s.id}):[]]})}}
+function sheetStep(id,first){var s=parse(id),k=/^[vgr]$/.test(s.k)?X.skill(s.t,s.d):null,h;
+ if(s.k==='v'&&k&&k.v[0])h='Watch: '+ext(yt(k.v[0]),esc(k.v[0][2]))+(k.v[0][1]?' (start at '+clock(k.v[0][1])+')':'');
+ else if(s.k==='g'&&k&&k.g)h='Play: '+ext(k.g[1],esc(k.g[0]))+' ('+esc(k.g[2])+')';
+ else if(s.k==='r'&&k&&k.s[0])h='Read: '+ext(k.s[0][2],'section '+k.s[0][0]+', '+esc(k.s[0][1]));
+ else if(s.k==='s')h='Five Final Boss questions';
+ else if(s.k==='c')h=(first?'Topic check: ____ of 5':'Check again another day: ____ of 5');
+ return h?'<li><div>'+h+'</div><span>'+mins(s)+' min</span></li>':''}
+function sheetHTML(d){var T=d.t.filter(function(t){return X.topic(t[0])&&/^(first|again|better)$/.test(t[1])}),A=T.slice(0,4),B=T.slice(4),dt=/^\d{4}-\d\d-\d\d$/.test(d.x)?d.x.split('-'):null,n=+d.n||0;
+ 
+ var half=Math.ceil(A.length/2);return'<div class="sh-top"><h1>My '+COURSES[S.course][0]+' final exam plan</h1><p><b>'+(+d.m>=60?(+d.m/60)+' hour'+(+d.m>60?'s':''):(+d.m||30)+' minutes')+' a day</b>, for about '+n+' more day'+(n===1?'':'s')+'.'+(dt?' <b>My test:</b> '+(+dt[1])+'/'+(+dt[2])+'/'+dt[0]+'.':'')+' Start with topic 1. Check off each step when you finish it.</p></div><div class="sh-g"><div>'+
+ A.map(function(t,j){var c=0,m=t[2].map(function(k){k=X.skill(t[0],k);return k?esc(k.name):''}).filter(Boolean);return(j===half?'</div><div>':'')+'<div class="sh-t"><h2>'+(j+1)+'. '+esc(X.topic(t[0]).name)+'</h2><p class="sh-m"><b>'+LAB[t[1]]+'.</b>'+(m.length?' Missed: '+m.join('; ')+'.':'')+'</p><ul>'+t[3].filter(function(id){return String(id).indexOf(t[0]+':')===0}).map(function(id){return sheetStep(String(id),/:c:/.test(id)&&!c++)}).join('')+'</ul></div>'}).join('')+'</div></div>'+
+ (B.length?'<p><b>Then:</b> '+B.map(function(t,j){return(j+5)+'. '+esc(X.topic(t[0]).name)}).join(', ')+'. Print again when you get there.</p>':'')+
+ '<div class="sh-q"><b>Questions to ask in class or office hours</b><i></i><i></i></div><p class="sh-f"><b>To open a step:</b> go to the ACS Gap Finder in the Final Exam Study Module in Canvas, or itsdrdan.github.io/acsgapfinder. Use the same device and browser as before, because your plan is saved there. This is practice. It does not predict your exam score.</p>'}
+function printSheet(){var t=document.title;document.title='My '+COURSES[S.course][0]+' final exam plan';addEventListener('afterprint',function f(){removeEventListener('afterprint',f);document.title=t});window.print()}
+function framed(){try{return window.top!==window.self}catch(e){return true}}
+function showSheet(){var d=null;try{d=JSON.parse(decodeURIComponent(location.hash.slice(6)))}catch(e){}
+ if(!d||!Array.isArray(d.t)||!d.t.every(function(t){return Array.isArray(t)&&Array.isArray(t[2])&&Array.isArray(t[3])})){alone=false;return false}
+ document.body.className='v-sheet prn';$('sheet').innerHTML='<div class="sh-bar"><button type="button" class="dd-btn" id="doPrint">🖨️ Print</button><span>Close this tab to go back to your plan.</span></div>'+sheetHTML(d);$('doPrint').onclick=printSheet;return true}
 /* ---------- periodic table and data sheet, as on the final ---------- */
 var refOpen=false;
 function ref(){var D=X.D,one=S.course==='1A';return'<details class="more" id="refBox"'+(refOpen?' open':'')+' ontoggle="refOpen=this.open"><summary>Periodic table'+(one?' and data sheet':'')+'</summary><p class="sm muted swipe">Swipe sideways to see the whole table.</p><div class="ptwrap" tabindex="0" role="region" aria-label="Periodic table, scrolls sideways"><div class="pt">'+D.pt.map(function(e){var z=e[0],p=pos(z);return'<div class="el" style="grid-row:'+p[0]+';grid-column:'+p[1]+'"><i>'+z+'</i><b>'+e[1]+'</b>'+(e[2]||'&nbsp;')+'</div>'}).join('')+'<div style="grid-row:8;grid-column:1;height:8px"></div></div></div>'+(one?'<ul class="ds">'+D.con.concat(D.giv).map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul>':'')+'</details>'}
@@ -286,7 +322,7 @@ document.addEventListener('keydown',function(e){if(view!=='quiz'||e.ctrlKey||e.m
  if(e.key==='Enter'&&(!/^(BUTTON|SUMMARY|A)$/.test(e.target.tagName)||(e.target.classList.contains('opt')&&sel!==null&&e.target.classList.contains('sel')))){var b=$('next')||$('checkBtn')||$('on');if(b){e.preventDefault();b.click()}}});
 /* a new day while the page stays open */
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!X)return;if(stale)return catchUp();if(view==='plan'){var c=C();if(c.today&&c.today.d!==day())go('plan',1)}});
-var TOUR=[['#pick','<b>Pick your class.</b> Each class has its own questions.'],['#goBtn','<b>Start here.</b> 22 questions, no timer. You can stop and come back.'],['#notSure','<b>Not sure yet?</b> Say so. It makes a better plan than guessing.'],['#refBox','<b>Periodic table.</b> Open it any time.'],['.dd-calc-top','<b>Calculator.</b> Open it for any question with math.'],['#tabs','<b>Your results and your plan</b> are here after the check.'],['#timeCard','<b>Your time.</b> The plan changes to fit it.']];
-var want=(par.get('course')||'').toUpperCase().replace('CHEM','').trim();setCourse(COURSES[want]?want:COURSES[S.course]?S.course:'3A',function(){var v=par.get('view');go(v==='plan'||v==='results'?v:'home',1);
+var TOUR=[['#pick','<b>Pick your class.</b> Each class has its own questions.'],['#goBtn','<b>Start here.</b> 22 questions, no timer. You can stop and come back.'],['#notSure','<b>Not sure yet?</b> Say so. It makes a better plan than guessing.'],['#refBox','<b>Periodic table.</b> Open it any time.'],['.dd-calc-top','<b>Calculator.</b> Open it for any question with math.'],['#tabs','<b>Your results and your plan</b> are here after the check.'],['#timeCard','<b>Your time.</b> The plan changes to fit it.'],['#printBtn','<b>Print my plan.</b> One page, with a box to check for each step.']];
+var want=(par.get('course')||'').toUpperCase().replace('CHEM','').trim();setCourse(COURSES[want]?want:COURSES[S.course]?S.course:'3A',function(){if(alone&&showSheet())return;var v=par.get('view');go(v==='plan'||v==='results'?v:'home',1);
  function tour(){if(window.ddTour)ddTour.init({id:GAME,button:'#tourSlot',steps:TOUR,isNew:function(){return!C().ans&&!C().run}})}if(document.readyState==='complete')tour();else addEventListener('load',tour)});
 </script></body></html>
