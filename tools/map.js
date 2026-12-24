@@ -9,7 +9,7 @@
 exports['3A']=[
 ['measure','Matter & measurement',0.27,[
  ['sigfig','Sig figs and reading instruments','count math sci read',{g:['sigfig','','Sig Figs in Math',0],v:[['c3m2L5Ni3wk',0]],s:['1.2']}],
- ['convert','Unit conversions, temperature and dose','metric cube words dose temp',{g:['metric','','Practice',0],v:[['gVI0NWuv9VU',0]],s:['1.3']}],
+ ['convert','Unit conversions, temperature and dose','metric cube words dose temp',{g:['dosage','mode=prefix','Practice',0],v:[['gVI0NWuv9VU',0]],s:['1.3']}],
  ['density','Density','density',{g:['algebratrainer','','Multiply & divide',0],v:[['USaNyE1y6gE',284]],s:['1.4']}],
  ['matter','Matter and its changes','matter',{v:[['YFd6XTQpI08',399]],s:['4.1']}]]],
 ['atoms','Atoms & electrons',0.27,[
@@ -64,7 +64,7 @@ exports['3A']=[
 exports['1A']=[
 ['measure','Measurement & matter',0.15,[
  ['sigfig','Sig figs and instruments','count math sci read',{g:['sigfig','','Sig Figs in Math',0],v:[['c3m2L5Ni3wk',0]],s:['1.5']}],
- ['convert','Conversions, temperature and density','words density temp',{g:['metric','','Practice',0],v:[['gVI0NWuv9VU',0],['USaNyE1y6gE',284]],s:['1.6','1.4']}],
+ ['convert','Conversions, temperature and density','words density temp',{g:['dosage','mode=prefix','Practice',0],v:[['gVI0NWuv9VU',0],['USaNyE1y6gE',284]],s:['1.6','1.4']}],
  ['matter','Matter and its changes','matter',{v:[['YFd6XTQpI08',399]],s:['1.2','1.3']}]]],
 ['atoms','Atoms, ions & naming',-0.17,[
  ['pne','Particles, ions and atomic theory','alaws pne ptab ions',{g:['periodicpursuit','mode=drill','Skill Drill',1],v:[['JmyWmu3RA6Q',0]],s:['2.3']}],
